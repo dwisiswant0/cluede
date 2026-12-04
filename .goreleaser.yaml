@@ -4,6 +4,13 @@ version: 2
 
 project_name: cluede
 
+# Fill this release's version into install.sh. The copy goes to build/, which
+# .gitignore lists: the hook runs before go build, and a new file in the tree
+# would stamp every binary +dirty.
+before:
+  hooks:
+    - sh -c 'mkdir -p build && sed "s/@VERSION@/{{ .Version }}/" install.sh > build/install.sh'
+
 builds:
   - main: ./cmd/cluede
     env:
@@ -32,10 +39,12 @@ release:
   # job could pick instead.
   draft: true
   replace_existing_draft: true
+  extra_files:
+    - glob: build/install.sh
   footer: |
     ## Verify a download
 
-    Each archive has a build provenance attestation. To check that an archive was built in this repository, run:
+    The archives and install.sh have build provenance attestations. To check that an archive was built in this repository, run:
 
     ```sh
     gh attestation verify cluede_{{ .Version }}_<os>_<arch>.tar.gz -R dwisiswant0/cluede

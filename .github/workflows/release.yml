@@ -1,8 +1,8 @@
 name: release
 
 # A pushed vX.Y.Z tag builds the binaries that .goreleaser.yaml describes and
-# uploads them with checksums to a draft GitHub release. The attest job then
-# attests them and publishes the release.
+# uploads them, with checksums and install.sh, to a draft GitHub release. The
+# attest job then attests them and publishes the release.
 on:
   push:
     tags:
@@ -27,15 +27,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - run: gh release download "$GITHUB_REF_NAME" --dir dist --pattern 'cluede_*'
-      # Attest every archive and the checksums file, so a download can be
-      # checked with "gh attestation verify".
+      - run: gh release download "$GITHUB_REF_NAME" --dir dist --pattern 'cluede_*' --pattern install.sh
+      # Attest every archive, the checksums file, and install.sh, so a download
+      # can be checked with "gh attestation verify".
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/cluede_*.tar.gz
             dist/cluede_*_checksums.txt
-      # Publish only now: the release notes promise an attestation for every
-      # archive, and a published release can be immutable, so a failed attest
-      # step must leave it a draft.
+            dist/install.sh
+      # Publish only now: the release notes promise these attestations, and a
+      # published release can be immutable, so a failed attest step must leave
+      # it a draft.
       - run: gh release edit "$GITHUB_REF_NAME" --draft=false

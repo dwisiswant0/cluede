@@ -61,15 +61,25 @@ A month of my history, 1.9 GiB of transcripts, became a 531 MiB archive and a
 
 ## Install
 
-1. Install the binary. With Go 1.27.4 or later, run:
+1. Install the binary:
+
+   ```sh
+   curl -fsSL https://github.com/dwisiswant0/cluede/releases/latest/download/install.sh | sh
+   ```
+
+   The script downloads the latest release for your system, checks its
+   SHA-256, and installs `cluede` in `~/.local/bin`. To install elsewhere,
+   pipe it to `CLUEDE_INSTALL_DIR=<dir> sh`; to pin a version, replace
+   `latest/download` with `download/vX.Y.Z`.
+
+   With Go 1.27.4 or later, you can install with:
 
    ```sh
    go install go.dw1.io/cluede/cmd/cluede@latest
    ```
 
-   Otherwise, download the archive for your system from the
-   [releases page](https://github.com/dwisiswant0/cluede/releases), check it as
-   its release notes describe, and put `cluede` in a directory on your `PATH`.
+   Either way, `cluede` must be on your `PATH`, because Claude Code starts
+   it from there.
 
 1. Stop Claude Code from deleting history before cluede has archived it. In
    `~/.claude/settings.json`, set:

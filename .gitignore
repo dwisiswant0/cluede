@@ -1,3 +1,6 @@
 # GoReleaser's output. Ignored, so that Go doesn't stamp release binaries as
 # built from a modified tree.
 /dist/
+# The install.sh that GoReleaser renders for a release, ignored for the same
+# reason.
+/build/
