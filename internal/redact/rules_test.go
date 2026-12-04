@@ -252,8 +252,8 @@ func assignedSecretEdgeCases() []textCase {
 		},
 		{
 			name: "env-secret value that runs into a quoted assignment",
-			in:   `DB_PASSWORD=abc;password='hunter2'`,
-			want: `DB_PASSWORD=[REDACTED:env-secret]`,
+			in:   `SMTP_PASSWORD=abc;password='hunter2'`,
+			want: `SMTP_PASSWORD=[REDACTED:env-secret]`,
 		},
 		{
 			name: "single-quoted Anthropic token",

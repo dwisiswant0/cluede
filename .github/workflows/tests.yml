@@ -1,0 +1,53 @@
+name: tests
+
+on:
+  push:
+    branches: [base]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  run-once:
+    runs-on: ubuntu-slim
+    permissions:
+      actions: read # list this workflow's runs
+      contents: read # read a pull request run's merge commit
+    outputs:
+      skip: ${{ steps.run-once.outputs.skip }}
+    steps:
+      - id: run-once
+        uses: projectdiscovery/actions/run-once@d1bc0b92f7dac97ebcd5761fbd0e85586cd4fd5e # v1.31.0
+
+  # Not gated by run-once: a pull request run lints only the lines it changes,
+  # so it can't stand in for the push run, which lints the whole tree.
+  lint:
+    uses: projectdiscovery/workflows/.github/workflows/golangci-lint.yaml@c383a44cb8f8b530cd0c9fd39e6c70ecfee0f78f # v1.1.0
+    permissions:
+      contents: read
+      pull-requests: read # only-new-issues fetches the pull request's diff
+    with:
+      # The repo has no golangci-lint config, so --default=all enables every
+      # linter this version ships: a version bump can add findings.
+      version: v2.15.0
+      args: --default=all
+
+  tests:
+    name: tests (${{ matrix.os }})
+    needs: run-once
+    if: needs.run-once.outputs.skip != 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # cluede runs on Linux and macOS. It doesn't build on Windows, which
+        # has no flock.
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: projectdiscovery/actions/setup/go@d1bc0b92f7dac97ebcd5761fbd0e85586cd4fd5e # v1.31.0
+      - run: go vet ./...
+      - run: go test -race ./...

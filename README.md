@@ -61,13 +61,15 @@ A month of my history, 1.9 GiB of transcripts, became a 531 MiB archive and a
 
 ## Install
 
-cluede needs Go 1.27.4 or later.
-
-1. Install the binary:
+1. Install the binary. With Go 1.27.4 or later, run:
 
    ```sh
    go install go.dw1.io/cluede/cmd/cluede@latest
    ```
+
+   Otherwise, download the archive for your system from the
+   [releases page](https://github.com/dwisiswant0/cluede/releases), check it as
+   its release notes describe, and put `cluede` in a directory on your `PATH`.
 
 1. Stop Claude Code from deleting history before cluede has archived it. In
    `~/.claude/settings.json`, set:

@@ -1,0 +1,44 @@
+# Builds the release binaries when a vX.Y.Z tag is pushed; see
+# .github/workflows/release.yml.
+version: 2
+
+project_name: cluede
+
+builds:
+  - main: ./cmd/cluede
+    env:
+      - CGO_ENABLED=0
+    # No Windows: cluede's sync lock uses flock.
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    # No -X flags: cluede reports the module version that go build stamps from
+    # the tag (version in cmd/cluede/main.go).
+    ldflags:
+      - -s -w
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+
+release:
+  # The release workflow publishes the draft after it attests the files. A
+  # rerun replaces the draft instead of adding a second one, which the attest
+  # job could pick instead.
+  draft: true
+  replace_existing_draft: true
+  footer: |
+    ## Verify a download
+
+    Each archive has a build provenance attestation. To check that an archive was built in this repository, run:
+
+    ```sh
+    gh attestation verify cluede_{{ .Version }}_<os>_<arch>.tar.gz -R dwisiswant0/cluede
+    ```
+
+    `<os>` is `darwin` or `linux`, and `<arch>` is `amd64` or `arm64`.

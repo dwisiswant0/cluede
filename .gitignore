@@ -1,0 +1,3 @@
+# GoReleaser's output. Ignored, so that Go doesn't stamp release binaries as
+# built from a modified tree.
+/dist/
