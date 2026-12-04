@@ -1,0 +1,9 @@
+{
+  "name": "cluede",
+  "description": "Lossless, searchable memory of past Claude Code sessions: bm25 and read-only SQL over your own transcripts",
+  "author": {
+    "name": "dwisiswant0",
+    "url": "https://github.com/dwisiswant0"
+  },
+  "keywords": ["memory", "transcripts", "search", "sqlite", "fts5"]
+}
