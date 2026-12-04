@@ -121,7 +121,26 @@ archive format last week?" or "find the error we hit when the tokenizer
 panicked". Claude decides when to search. When it saves a fact to auto memory,
 it cites the source as `cluede:<session>#<uuid8>`.
 
-The same queries work from a shell:
+To tell Claude when to search, add this to `~/.claude/CLAUDE.md`:
+
+```markdown
+## Past sessions
+
+Search past sessions with cluede:
+
+- When I mention earlier work, such as a decision or a fix, or say "last time"
+- When you need an exact command, error, or wording from a past session
+- Before you propose or ask something that an earlier session may have
+  settled
+- Before you change or remove something when the code, tests, and git
+  history don't say why it's there
+- After compaction, when the summary lacks a detail you need
+
+For the current state of the code, read the files instead. Past sessions
+show the code only as it was when they ran.
+```
+
+You can run the same searches from a shell:
 
 ```sh
 cluede search "wal_checkpoint"
