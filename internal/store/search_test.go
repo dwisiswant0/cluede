@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"go.dw1.io/cluede/internal/store" //nolint:depguard // own package; depguard has no allow-list configured and the repo adds no golangci config
 )
@@ -228,6 +229,56 @@ func TestSearchTimeFilters(t *testing.T) {
 	_, err := rdr.Search(bg(), bad)
 	if !errors.Is(err, store.ErrBadTime) {
 		t.Errorf("bad since: err = %v", err)
+	}
+}
+
+// TestSearchSinceAcceptsHitTS pins the round trip the server instructions
+// rely on: the ts a hit prints, passed back as since, returns that hit and
+// the later ones. The three events share one second, so a ts that lost its
+// fractional part would also return the earlier hit.
+func TestSearchSinceAcceptsHitTS(t *testing.T) {
+	t.Parallel()
+
+	wtr, path := openWriter(t, "a.db")
+
+	early := ev(sessionS, uuidU1, kindReply, "narwhal early", 0)
+	middle := ev(sessionS, uuidU2, kindReply, "narwhal middle", 0)
+	late := ev(sessionS, "u3", kindReply, "narwhal late", 0)
+	early.TS = at(0).Add(250 * time.Millisecond)
+	middle.TS = at(0).Add(623456789 * time.Nanosecond)
+	late.TS = at(0).Add(750 * time.Millisecond)
+
+	seed(t, wtr, sess(sessionS, projectP), early, middle, late)
+
+	rdr := openReader(t, path, "", projectP)
+
+	found := search(t, rdr, forQuery("narwhal"))
+
+	var shown string
+
+	for _, hit := range found.Hits {
+		if hit.UUID == uuidU2 {
+			shown = hit.TS
+		}
+	}
+
+	if shown == "" {
+		t.Fatal("middle hit not found")
+	}
+
+	// Hit.TS must be the value a response prints as ts=.
+	if out := found.Render(store.Framed, metaNone()); !strings.Contains(out, " ts="+shown+" ") {
+		t.Fatalf("rendered hits do not print ts=%s:\n%s", shown, out)
+	}
+
+	params := forQuery("narwhal")
+	params.Since = shown
+
+	got := hitIDs(search(t, rdr, params).Hits)
+	want := []string{"s/" + uuidU2, "s/u3"}
+
+	if !slices.Equal(got, want) {
+		t.Errorf("since=%q: hits %v, want %v", shown, got, want)
 	}
 }
 
