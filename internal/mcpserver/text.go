@@ -58,8 +58,15 @@ func instructions(history string) string {
 			"so when a search finds nothing, retry with project=\"*\" before you conclude the history has "+
 			"nothing.",
 
-		"Freshness. Every response carries synced_at and stale. stale: true means the index may lack the "+
-			"newest events.",
+		"Index freshness. Every response carries synced_at and stale. stale: true means the index may lack "+
+			"the newest events. Neither says whether a hit still holds.",
+
+		"Time. Each event shows what was true when it was logged (ts), not what is true now. Code, "+
+			"settings and decisions may have changed since, in later sessions or outside Claude Code. "+
+			"Before you rely on a hit about the current state, check what came after it: search again "+
+			"with since set to the hit's ts, or read the current files and git history. A hit that was "+
+			"reverted or whose text is gone is still a record of something tried: report it as tried "+
+			"and undone, with the reason if later events give one.",
 
 		"Citations. When you save a fact from history to auto memory, cite it as "+
 			"cluede:<session>#<uuid8>: the session id, then the first 8 characters of the event uuid. To "+

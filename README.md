@@ -237,6 +237,10 @@ tools can't.
 
 ## Limitations
 
+- Search results show what was true when each event was logged. cluede doesn't
+  track whether a hit still holds; its MCP instructions tell Claude to check
+  later events or the current files before relying on one. A decision reversed
+  later in different words may not come up in the same search.
 - Claude Code's transcript format is internal and changes between releases.
   cluede skips record types it doesn't know and counts them in the `sync`
   report.
